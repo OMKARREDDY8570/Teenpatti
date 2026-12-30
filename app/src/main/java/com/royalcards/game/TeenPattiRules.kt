@@ -13,7 +13,7 @@ object TeenPattiRules{
   val values=cards.map{it.rank.value}.sortedDescending()
   val groups=values.groupingBy{it}.eachCount()
   val flush=cards.map{it.suit}.distinct().size==1
-  val straight=when{values==listOf(14,3,2)->3;values[0]-1==values[1]&&values[1]-1==values[2]->values[0];else->null}
+  val straight=when{values==listOf(14,3,2)->13;values[0]-1==values[1]&&values[1]-1==values[2]->values[0];else->null}
   val triple=groups.values.any{it==3}
   val pairRank=groups.entries.firstOrNull{it.value==2}?.key
   return when{
