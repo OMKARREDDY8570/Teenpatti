@@ -33,7 +33,8 @@ class MainActivity:ComponentActivity(){
  override fun onDestroy(){if(::audio.isInitialized)audio.release();super.onDestroy()}
 }
 @Composable fun App(audio:GameAudioEngine){
- var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}\n LaunchedEffect(screen){audio.startMusic(if(screen=="table")MusicTheme.TEEN_PATTI else if(screen=="rummy")MusicTheme.RUMMY else MusicTheme.MENU)}
+ var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
+ LaunchedEffect(screen){audio.startMusic(if(screen=="table")MusicTheme.TEEN_PATTI else if(screen=="rummy")MusicTheme.RUMMY else MusicTheme.MENU)}
  MaterialTheme(colorScheme=darkColorScheme(primary=gold,background=ink,surface=Color(0xFF142019),onBackground=cream,onSurface=cream)){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
    if(screen=="home")Home({game=TeenPattiGame.newGame();audio.play(AudioCue.BUTTON);screen="table"},{audio.play(AudioCue.BUTTON);screen="rummy"})
