@@ -20,7 +20,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.sin\nimport kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.pow
 
 enum class AudioCue { BUTTON, CARD_DEAL, CARD_FLIP, CARD_SLIDE, CHIP, POT, TURN, SUCCESS, ERROR, VICTORY, DEFEAT }
 enum class MusicTheme { MENU, TEEN_PATTI, RUMMY, RESULTS }
@@ -106,8 +107,8 @@ class GameAudioEngine(context: Context) {
                     val written = track.write(samples, 0, samples.size)
                     if (written < 0) break
                 }
-            } catch (_: CancellationException) {
-                throw
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } finally {
                 runCatching { track.pause(); track.flush(); track.stop() }
                 track.release()
@@ -181,10 +182,5 @@ class GameAudioEngine(context: Context) {
         }
     }
 
-    private data class Cue(val duration: Int, val start: Double, val end: Double, val wave: Int) {
-        operator fun component1() = duration
-        operator fun component2() = start
-        operator fun component3() = end
-        operator fun component4() = wave
-    }
+    private data class Cue(val duration: Int, val start: Double, val end: Double, val wave: Int)
 }
