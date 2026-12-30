@@ -40,10 +40,17 @@ private val botNames = listOf("MAYA", "ARJUN", "ROHAN", "ZARA", "KABIR", "TARA",
 private val botAvatars = listOf("✦", "♜", "♞", "❖", "♛", "✧", "♠", "♦")
 
 @Composable
-fun TeenPattiScreen(audio: GameAudioEngine, onBack: () -> Unit) {
+fun TeenPattiScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Boolean, Int) -> Unit) {
     var table by remember { mutableStateOf(TeenPattiTableEngine.newTable(listOf("YOU", "MAYA", "ARJUN", "ROHAN", "ZARA"))) }
     var feedback by remember { mutableStateOf("Your move") }
     var difficulty by remember { mutableStateOf(Difficulty.NORMAL) }
+    var matchRecorded by remember { mutableStateOf(false) }
+    LaunchedEffect(table.phase, table.winnerIds) {
+        if (table.phase == TablePhase.COMPLETE && !matchRecorded) {
+            onMatchComplete(table.winnerIds.contains("human"), table.pot)
+            matchRecorded = true
+        }
+    }
     val profiles = remember {
         BotPersonality.entries.mapIndexed { i, personality ->
             BotProfile("bot_profile_$i", botNames[i], personality, Difficulty.NORMAL, botAvatars[i])
@@ -111,7 +118,7 @@ fun TeenPattiScreen(audio: GameAudioEngine, onBack: () -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(if (table.winnerIds.contains("human")) "YOU WIN!" else "ROUND COMPLETE", color = tpGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
                         Text("Winners: " + table.players.filter { it.id in table.winnerIds }.joinToString { it.name }, color = tpIvory, fontSize = 11.sp)
-                        Button(onClick = { table = TeenPattiTableEngine.newTable(listOf("YOU", "MAYA", "ARJUN", "ROHAN", "ZARA")); feedback = "New hand" }, colors = ButtonDefaults.buttonColors(containerColor = tpGold, contentColor = tpInk)) { Text("DEAL AGAIN") }
+                        Button(onClick = { table = TeenPattiTableEngine.newTable(listOf("YOU", "MAYA", "ARJUN", "ROHAN", "ZARA")); feedback = "New hand"; matchRecorded = false }, colors = ButtonDefaults.buttonColors(containerColor = tpGold, contentColor = tpInk)) { Text("DEAL AGAIN") }
                     }
                 }
             }
