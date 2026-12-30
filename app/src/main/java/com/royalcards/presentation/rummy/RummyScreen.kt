@@ -30,10 +30,17 @@ private val ivory = Color(0xFFFFF8E8)
 private val red = Color(0xFFB52B35)
 
 @Composable
-fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit) {
+fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Boolean) -> Unit) {
     var game by remember { mutableStateOf(RummyDeck.deal(2)) }
     var selectedId by remember { mutableStateOf<Int?>(null) }
     var feedback by remember { mutableStateOf("Draw from the closed deck or discard pile") }
+    var matchRecorded by remember { mutableStateOf(false) }
+    LaunchedEffect(game.finished, game.winnerId) {
+        if (game.finished && !matchRecorded) {
+            onMatchComplete(game.winnerId == "human")
+            matchRecorded = true
+        }
+    }
     val human = game.players.first()
 
     LaunchedEffect(game.currentPlayerIndex, game.hasDrawn, game.finished) {
@@ -119,7 +126,7 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit) {
                 }
                 if (game.finished) {
                     Text(if (game.winnerId == "human") "ROYAL VICTORY!" else "BOT WINS THIS ROUND", color = gold, fontWeight = FontWeight.Black, fontSize = 22.sp)
-                    Button(onClick = { audio.play(AudioCue.BUTTON); game = RummyDeck.deal(2); selectedId = null; feedback = "New round" }, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)) { Text("NEW ROUND") }
+                    Button(onClick = { audio.play(AudioCue.BUTTON); game = RummyDeck.deal(2); selectedId = null; feedback = "New round"; matchRecorded = false }, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)) { Text("NEW ROUND") }
                 } else {
                     Text(if (game.currentPlayerIndex == 0) "YOUR TURN" else "BOT THINKING", color = gold, fontWeight = FontWeight.Bold)
                     Text(feedback, color = ivory, fontSize = 11.sp, textAlign = TextAlign.Center)
