@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.sin
+import kotlin.math.sin\nimport kotlin.math.pow
 
 enum class AudioCue { BUTTON, CARD_DEAL, CARD_FLIP, CARD_SLIDE, CHIP, POT, TURN, SUCCESS, ERROR, VICTORY, DEFEAT }
 enum class MusicTheme { MENU, TEEN_PATTI, RUMMY, RESULTS }
