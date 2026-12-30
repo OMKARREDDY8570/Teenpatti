@@ -1,5 +1,6 @@
 package com.royalcards.domain.ai
 
+import com.royalcards.domain.teenpatti.TeenPattiAction
 import com.royalcards.game.Card
 import com.royalcards.game.Rank
 import com.royalcards.game.Suit
