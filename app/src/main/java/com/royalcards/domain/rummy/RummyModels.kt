@@ -10,7 +10,7 @@ data class RummyCard(
     val printedJoker: Boolean = false
 ) {
     init { require(rank in 1..13) }
-    val points: Int get() = if (printedJoker || rank == 1 || rank >= 11) 0 else rank
+    val points: Int get() = if (printedJoker) 0 else if (rank == 1 || rank >= 11) 10 else rank
 }
 
 enum class MeldType { PURE_SEQUENCE, IMPURE_SEQUENCE, SET }
