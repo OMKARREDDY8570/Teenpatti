@@ -25,6 +25,7 @@ class TeenPattiTableEngineTest {
         val table = TeenPattiTableEngine.newTable(listOf("YOU", "BOT", "BOT2"), boot = 10)
         val result = TeenPattiTableEngine.apply(table, TeenPattiAction.SHOW)
         assertTrue(result is TableActionResult.Rejected)
-        assertEquals(table.pot, result.state.pot)
+        val rejected = result as TableActionResult.Rejected
+        assertEquals(table.pot, rejected.state.pot)
     }
 }
