@@ -118,7 +118,7 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Bo
                             if (!game.finished && game.currentPlayerIndex == 0) {
                                 val result = RummyEngine.apply(game, RummyAction.Draw(DrawSource.DISCARD))
                                 if (result is RummyActionResult.Accepted) { game = result.state; selectedId = null; feedback = result.state.message }
-                                else feedback = result.reason
+                                else if (result is RummyActionResult.Rejected) feedback = result.reason
                             }
                         }) else Box(Modifier.size(65.dp,92.dp).border(1.dp, gold, RoundedCornerShape(8.dp)))
                         Text("${game.discardPile.size} cards", color = Color.LightGray, fontSize = 9.sp)
@@ -148,7 +148,7 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Bo
                         audio.play(AudioCue.CARD_SLIDE)
                         val result = RummyEngine.apply(game, RummyAction.Discard(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; selectedId = null; feedback = result.state.message }
-                        else feedback = result.reason
+                        else if (result is RummyActionResult.Rejected) feedback = result.reason
                     } else feedback = "Select a card to discard"
                 },
                 enabled = !game.finished && game.currentPlayerIndex == 0 && game.hasDrawn && human.hand.size == 14 && selectedId != null,
@@ -162,7 +162,7 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Bo
                         audio.play(AudioCue.SUCCESS)
                         val result = RummyEngine.apply(game, RummyAction.Declare(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; feedback = result.state.message }
-                        else feedback = result.reason
+                        else if (result is RummyActionResult.Rejected) feedback = result.reason
                     } else feedback = "Select the card to discard for declaration"
                 },
                 enabled = !game.finished && game.currentPlayerIndex == 0 && game.hasDrawn && human.hand.size == 14 && selectedId != null,
