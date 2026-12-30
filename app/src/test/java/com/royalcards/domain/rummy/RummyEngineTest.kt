@@ -23,7 +23,8 @@ class RummyEngineTest {
         val state = RummyDeck.deal(2)
         val result = RummyEngine.apply(state, RummyAction.Discard(state.players[0].hand.first().id))
         assertTrue(result is RummyActionResult.Rejected)
-        assertEquals(13, result.state.players[0].hand.size)
+        val rejected = result as RummyActionResult.Rejected
+        assertEquals(13, rejected.state.players[0].hand.size)
     }
 
     @Test fun faceCardsAndAceCountTenPoints() {
