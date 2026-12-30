@@ -4,7 +4,7 @@ enum class DrawSource { CLOSED, DISCARD }
 sealed interface RummyAction {
     data class Draw(val source: DrawSource) : RummyAction
     data class Discard(val cardId: Int) : RummyAction
-    data object Declare : RummyAction
+    data class Declare(val discardCardId: Int) : RummyAction
 }
 
 sealed interface RummyActionResult {
@@ -15,12 +15,12 @@ sealed interface RummyActionResult {
 object RummyEngine {
     fun apply(state: RummyRoundState, action: RummyAction): RummyActionResult {
         if (state.finished) return reject(state, "This round has already finished.")
-        val player = state.players.getOrNull(state.currentPlayerIndex)
+        state.players.getOrNull(state.currentPlayerIndex)
             ?: return reject(state, "Invalid current player.")
         return when (action) {
             is RummyAction.Draw -> draw(state, action.source)
             is RummyAction.Discard -> discard(state, action.cardId)
-            RummyAction.Declare -> declare(state)
+            is RummyAction.Declare -> declare(state, action.discardCardId)
         }
     }
 
@@ -59,14 +59,25 @@ object RummyEngine {
         ))
     }
 
-    private fun declare(state: RummyRoundState): RummyActionResult {
-        if (!state.hasDrawn) return reject(state, "Draw and discard before declaring.")
+    private fun declare(state: RummyRoundState, discardCardId: Int): RummyActionResult {
+        if (!state.hasDrawn) return reject(state, "Draw a card before declaring.")
         val player = state.players[state.currentPlayerIndex]
-        if (player.hand.size != 14) return reject(state, "A declaration must contain 13 cards after discard.")
-        return reject(state, "Discard one card before declaring.")
+        if (player.hand.size != 14) return reject(state, "A declaration requires 14 cards before the final discard.")
+        val discard = player.hand.firstOrNull { it.id == discardCardId }
+            ?: return reject(state, "Select a card from your hand to discard.")
+        val finalHand = player.hand.filterNot { it.id == discardCardId }
+        val validation = RummyRules.validateDeclaration(finalHand, state.wildRank)
+        if (!validation.valid) return reject(state, validation.reason)
+        val players = state.players.toMutableList()
+        players[state.currentPlayerIndex] = player.copy(hand = finalHand)
+        return RummyActionResult.Accepted(state.copy(
+            players = players, discardPile = state.discardPile + discard,
+            finished = true, winnerId = player.id, hasDrawn = false,
+            message = "${player.name} made a valid declaration"
+        ))
     }
 
-    fun validateDeclaration(hand: List<RummyCard>, wildRank: Int): RummyValidation =
+    fun validateDeclaration(hand: List<RummyCard>, wildRank: Int,): RummyValidation =
         RummyRules.validateDeclaration(hand, wildRank)
 
     private fun reject(state: RummyRoundState, reason: String) =
