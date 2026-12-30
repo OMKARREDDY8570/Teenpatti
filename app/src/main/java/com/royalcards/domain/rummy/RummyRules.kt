@@ -85,16 +85,19 @@ object RummyRules {
 
     private fun isSequence(natural: List<RummyCard>, wild: Int, total: Int): Boolean {
         if (total < 3 || natural.map { it.suit }.distinct().size > 1) return false
-        val ranks = natural.map { it.rank }.map { if (it == 1) 14 else it }
-        if (ranks.distinct().size != ranks.size) return false
+        val rawRanks = natural.map { it.rank }
+        if (rawRanks.distinct().size != rawRanks.size) return false
         if (natural.isEmpty()) return wild == total
         val suit = natural.first().suit
         if (natural.any { it.suit != suit }) return false
-        val sorted = ranks.sorted()
-        // Try every legal run window, including A-2-3 and Q-K-A.
-        for (start in 1..(14 - total + 1)) {
-            val run = (start until start + total).toSet()
-            if (sorted.all { it in run } && run.size - sorted.size == wild) return true
+        // Check both low-ace (A-2-3) and high-ace (Q-K-A) interpretations.
+        val rankVariants = listOf(rawRanks, rawRanks.map { if (it == 1) 14 else it })
+        for (ranks in rankVariants) {
+            val sorted = ranks.sorted()
+            for (start in 1..(14 - total + 1)) {
+                val run = (start until start + total).toSet()
+                if (sorted.all { it in run } && run.size - sorted.size == wild) return true
+            }
         }
         return false
     }
