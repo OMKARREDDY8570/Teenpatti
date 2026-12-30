@@ -86,7 +86,7 @@ object TeenPattiBot {
         val own = TeenPattiRules.evaluate(cards)
         var wins = 0
         repeat(samples) {
-            val shuffled = remaining.shuffled(random)
+            val shuffled = remaining.toMutableList()\n            for (i in shuffled.lastIndex downTo 1) {\n                val j = random.nextInt(i + 1)\n                val temp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = temp\n            }
             var beatsAll = true
             repeat(opponents) { index ->
                 val start = index * 3
