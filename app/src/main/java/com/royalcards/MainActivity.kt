@@ -12,11 +12,25 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
-import com.royalcards.game.*\nimport com.royalcards.presentation.rummy.RummyScreen\nimport com.royalcards.audio.GameAudioEngine\nimport com.royalcards.audio.AudioCue\nimport com.royalcards.audio.MusicTheme
+import com.royalcards.game.*
+import com.royalcards.presentation.rummy.RummyScreen
+import com.royalcards.audio.GameAudioEngine
+import com.royalcards.audio.AudioCue
+import com.royalcards.audio.MusicTheme
 
 private val gold=Color(0xFFE8C477);private val cream=Color(0xFFFFF8E8);private val ink=Color(0xFF080D0B);private val felt=Color(0xFF0B513B)
 class MainActivity:ComponentActivity(){
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=android.graphics.Color.rgb(8,13,11);window.navigationBarColor=android.graphics.Color.rgb(8,13,11);setContent{App()}}
+ private lateinit var audio:GameAudioEngine
+ override fun onCreate(savedInstanceState:Bundle?){
+  super.onCreate(savedInstanceState)
+  audio=GameAudioEngine(this)
+  window.statusBarColor=android.graphics.Color.rgb(8,13,11)
+  window.navigationBarColor=android.graphics.Color.rgb(8,13,11)
+  setContent{App(audio)}
+ }
+ override fun onResume(){super.onResume();if(::audio.isInitialized)audio.startMusic(MusicTheme.MENU)}
+ override fun onPause(){if(::audio.isInitialized)audio.stopMusic();super.onPause()}
+ override fun onDestroy(){if(::audio.isInitialized)audio.release();super.onDestroy()}
 }
 @Composable fun App(audio:GameAudioEngine){
  var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
