@@ -78,7 +78,7 @@ fun TeenPattiScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete:
                 table = result.state
                 feedback = result.state.message
                 audio.play(if (result.state.phase == TablePhase.COMPLETE) AudioCue.VICTORY else AudioCue.CHIP)
-            } else {
+            } else if (result is TableActionResult.Rejected) {
                 val fallback = TeenPattiTableEngine.apply(table, TeenPattiAction.PACK)
                 if (fallback is TableActionResult.Accepted) table = fallback.state
                 feedback = result.reason
