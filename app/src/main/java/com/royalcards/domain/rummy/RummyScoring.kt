@@ -16,7 +16,7 @@ object RummyScoring {
             else {
                 val validation = RummyRules.validateDeclaration(player.hand, wildRank)
                 val points = if (validation.valid) 0 else {
-                    val hasPureSequence = hasPureSequence(player.hand)
+                    val hasPureSequence = hasPureSequence(player.hand, wildRank)
                     if (!hasPureSequence) 80 else RummyRules.deadwoodPoints(player.hand, wildRank).coerceAtMost(80)
                 }
                 RummyPlayerScore(player.id, points, false,
@@ -28,9 +28,9 @@ object RummyScoring {
     fun dropScore(hand: List<RummyCard>, wildRank: Int, middleDrop: Boolean): Int =
         RummyRules.calculateDropPoints(hand, wildRank, middleDrop)
 
-    private fun hasPureSequence(hand: List<RummyCard>): Boolean {
+    private fun hasPureSequence(hand: List<RummyCard>, wildRank: Int): Boolean {
         // A natural run of 3+ cards is a pure sequence regardless of other groups.
-        val groups = hand.filterNot { RummyRules.isWild(it, 0) }.groupBy { it.suit }
+        val groups = hand.filterNot { RummyRules.isWild(it, wildRank) }.groupBy { it.suit }
         return groups.values.any { cards ->
             val ranks = cards.map { it.rank }.distinct()
             fun run(values: List<Int>) = values.sorted().windowed(3).any { it[1] == it[0] + 1 && it[2] == it[1] + 1 }
