@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
-import com.royalcards.game.*
+import com.royalcards.game.*\nimport com.royalcards.presentation.rummy.RummyScreen
 
 private val gold=Color(0xFFE8C477);private val cream=Color(0xFFFFF8E8);private val ink=Color(0xFF080D0B);private val felt=Color(0xFF0B513B)
 class MainActivity:ComponentActivity(){
@@ -24,7 +24,7 @@ class MainActivity:ComponentActivity(){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
    if(screen=="home")Home({game=TeenPattiGame.newGame();screen="table"},{screen="rummy"})
    else if(screen=="table")Table(game,{game=game.act(it)},{game=TeenPattiGame.newGame()},{screen="home"})
-   else Column(Modifier.fillMaxSize().padding(28.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("INDIAN RUMMY",color=gold,fontSize=25.sp);Text("Coming in a future milestone — not yet playable.",color=cream);Button(onClick={screen="home"}){Text("BACK")}}
+   else RummyScreen(onBack={screen="home"})
   }
  }
 }
