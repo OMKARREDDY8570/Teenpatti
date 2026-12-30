@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import com.royalcards.game.*
 import com.royalcards.presentation.rummy.RummyScreen
+import com.royalcards.presentation.teenpatti.TeenPattiScreen
 import com.royalcards.audio.GameAudioEngine
 import com.royalcards.audio.AudioCue
 import com.royalcards.audio.MusicTheme
@@ -38,7 +39,7 @@ class MainActivity:ComponentActivity(){
  MaterialTheme(colorScheme=darkColorScheme(primary=gold,background=ink,surface=Color(0xFF142019),onBackground=cream,onSurface=cream)){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
    if(screen=="home")Home({game=TeenPattiGame.newGame();audio.play(AudioCue.BUTTON);screen="table"},{audio.play(AudioCue.BUTTON);screen="rummy"})
-   else if(screen=="table")Table(game,{audio.play(AudioCue.CHIP);game=game.act(it)},{game=TeenPattiGame.newGame()},{audio.play(AudioCue.BUTTON);screen="home"})
+   else if(screen=="table")TeenPattiScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"})
    else RummyScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"})
   }
  }
