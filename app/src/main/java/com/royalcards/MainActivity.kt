@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.*
 import com.royalcards.game.*
 import com.royalcards.presentation.rummy.RummyScreen
 import com.royalcards.presentation.teenpatti.TeenPattiScreen
+import com.royalcards.presentation.RoyalCardsViewModel
+import com.royalcards.presentation.settings.SettingsScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.royalcards.audio.GameAudioEngine
 import com.royalcards.audio.AudioCue
 import com.royalcards.audio.MusicTheme
@@ -34,21 +37,27 @@ class MainActivity:ComponentActivity(){
  override fun onDestroy(){if(::audio.isInitialized)audio.release();super.onDestroy()}
 }
 @Composable fun App(audio:GameAudioEngine){
- var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
+ val vm:RoyalCardsViewModel = viewModel()
+ val profile by vm.profile.collectAsState()
+ val settings by vm.settings.collectAsState()
+ var screen by remember{mutableStateOf("home")}
+ LaunchedEffect(settings){audio.setMusicVolume(settings.musicVolume);audio.setSfxVolume(settings.sfxVolume)};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
  LaunchedEffect(screen){audio.startMusic(if(screen=="table")MusicTheme.TEEN_PATTI else if(screen=="rummy")MusicTheme.RUMMY else MusicTheme.MENU)}
  MaterialTheme(colorScheme=darkColorScheme(primary=gold,background=ink,surface=Color(0xFF142019),onBackground=cream,onSurface=cream)){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
    if(screen=="home")Home({game=TeenPattiGame.newGame();audio.play(AudioCue.BUTTON);screen="table"},{audio.play(AudioCue.BUTTON);screen="rummy"})
-   else if(screen=="table")TeenPattiScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"})
-   else RummyScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"})
+   else if(screen=="table")TeenPattiScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"},onMatchComplete={won,pot->vm.recordMatch("TEEN_PATTI",won,if(won)100L else -10L,if(won)120L else 35L)})
+   else if(screen=="rummy")RummyScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"},onMatchComplete={won->vm.recordMatch("INDIAN_RUMMY",won,if(won)100L else -10L,if(won)140L else 40L)})
+   else SettingsScreen(settings=settings,onUpdate={next->vm.updateSettings{next}},onBack={screen="home"})
   }
  }
 }
-@Composable fun Home(play:()->Unit,rummy:()->Unit){
+@Composable fun Home(name:String,level:Int,chips:Long,wins:Int,losses:Int,play:()->Unit,rummy:()->Unit,settings:()->Unit){
  Column(Modifier.fillMaxSize().padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
   Text("♛",fontSize=48.sp,color=gold);Text("ROYAL",fontSize=39.sp,fontWeight=FontWeight.Black,color=cream,letterSpacing=7.sp);Text("C A R D S",color=gold,letterSpacing=5.sp)
+  Spacer(Modifier.height(14.dp));Text(name.uppercase()+"  ·  LEVEL "+level,color=cream,fontSize=12.sp,fontWeight=FontWeight.Bold);Text("◉ "+chips+"   W "+wins+" / L "+losses,color=gold,fontSize=11.sp)
   Spacer(Modifier.height(40.dp));Tile("♠  TEEN PATTI","Classic table · Play against offline AI",play);Spacer(Modifier.height(14.dp));Tile("♦  INDIAN RUMMY","13-card offline Rummy · Play against AI",rummy)
-  Spacer(Modifier.height(32.dp));Text("OFFLINE PLAY  •  VIRTUAL POINTS ONLY",fontSize=9.sp,color=Color.LightGray,letterSpacing=1.sp)
+  Spacer(Modifier.height(24.dp));Text("OFFLINE PLAY  •  VIRTUAL POINTS ONLY",fontSize=9.sp,color=Color.LightGray,letterSpacing=1.sp);Spacer(Modifier.height(14.dp));Text("⚙  SETTINGS",color=gold,modifier=Modifier.clickable{settings()}.padding(10.dp))
  }
 }
 @Composable fun Tile(title:String,sub:String,click:()->Unit){
