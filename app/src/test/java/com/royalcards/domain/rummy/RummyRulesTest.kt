@@ -22,9 +22,17 @@ class RummyRulesTest {
     }
 
     @Test fun aceLowPureSequenceRecognized() {
-        val hand = listOf(c(1,RummySuit.HEARTS,1),c(2,RummySuit.HEARTS,2),c(3,RummySuit.HEARTS,3))
-        assertTrue(RummyRules.validateDeclaration(hand, 13).valid.not()) // 13-card declaration is required
-        assertEquals(0, RummyRules.deadwoodPoints(hand, 13))
+        val hand = listOf(
+            c(1,RummySuit.HEARTS,1), c(2,RummySuit.HEARTS,2), c(3,RummySuit.HEARTS,3),
+            c(4,RummySuit.CLUBS,4), c(5,RummySuit.CLUBS,5), c(6,RummySuit.CLUBS,6),
+            c(7,RummySuit.SPADES,7), c(8,RummySuit.SPADES,8), c(9,RummySuit.SPADES,9),
+            c(10,RummySuit.HEARTS,10), c(11,RummySuit.CLUBS,10),
+            c(12,RummySuit.DIAMONDS,10), c(13,RummySuit.SPADES,10)
+        )
+        val result = RummyRules.validateDeclaration(hand, 13)
+        assertTrue(result.reason, result.valid)
+        assertTrue(result.melds.any { it.type == MeldType.PURE_SEQUENCE &&
+            it.cards.map { card -> card.rank }.toSet() == setOf(1, 2, 3) })
     }
 
     @Test fun deckDealsThirteenUniqueCardsToEveryPlayer() {
@@ -42,7 +50,7 @@ class RummyRulesTest {
 
     @Test fun printedJokerHasZeroDeadwoodPoints() {
         val hand = listOf(c(1,RummySuit.CLUBS,9,true), c(2,RummySuit.HEARTS,1), c(3,RummySuit.SPADES,13))
-        assertEquals(0, RummyRules.deadwoodPoints(hand, 9))
+        assertEquals(20, RummyRules.deadwoodPoints(hand, 9))
     }
 
     @Test fun kingAceTwoDoesNotWrapIntoSequence() {
