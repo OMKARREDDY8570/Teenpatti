@@ -65,6 +65,7 @@ object TeenPattiBot {
                 if (random.nextDouble() < personality.risk * 0.35) TeenPattiAction.BLIND else TeenPattiAction.PACK
         }
 
+        if (observation.activeOpponents == 1 && winChance >= threshold) return TeenPattiAction.SHOW
         val potOdds = stake.toDouble() / (observation.pot + stake).coerceAtLeast(1)
         val continueThreshold = (threshold + potOdds * (1.0 - personality.risk) * 0.25).coerceIn(0.15, 0.85)
         if (observation.canSideshow && winChance > 0.58 && random.nextDouble() < 0.18 + personality.patience * 0.12) {
