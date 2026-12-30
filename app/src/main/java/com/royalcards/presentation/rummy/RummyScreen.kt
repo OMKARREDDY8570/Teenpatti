@@ -102,7 +102,7 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit, onMatchComplete: (Bo
                             if (!game.finished && game.currentPlayerIndex == 0) {
                                 val result = RummyEngine.apply(game, RummyAction.Draw(DrawSource.CLOSED))
                                 if (result is RummyActionResult.Accepted) { game = result.state; selectedId = null; feedback = result.state.message }
-                                else feedback = result.reason
+                                else if (result is RummyActionResult.Rejected) feedback = result.reason
                             }
                         }, contentAlignment = Alignment.Center) { Text("♛", color = gold, fontSize = 27.sp) }
                         Text("${game.closedDeck.size} left", color = Color.LightGray, fontSize = 9.sp)
