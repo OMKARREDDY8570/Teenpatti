@@ -1,5 +1,7 @@
 package com.royalcards.domain.rummy
 
+import java.security.SecureRandom
+
 enum class DrawSource { CLOSED, DISCARD }
 sealed interface RummyAction {
     data class Draw(val source: DrawSource) : RummyAction
@@ -27,14 +29,28 @@ object RummyEngine {
     private fun draw(state: RummyRoundState, source: DrawSource): RummyActionResult {
         if (state.hasDrawn) return reject(state, "You have already drawn this turn.")
         val player = state.players[state.currentPlayerIndex]
+        var closedDeck = state.closedDeck
+        var discardPile = state.discardPile
+        if (source == DrawSource.CLOSED && closedDeck.isEmpty()) {
+            if (discardPile.size <= 1) return reject(state, "No cards remain to recycle.")
+            val visibleTop = discardPile.last()
+            val recycle = discardPile.dropLast(1).toMutableList()
+            val secureRandom = SecureRandom()
+            for (i in recycle.lastIndex downTo 1) {
+                val j = secureRandom.nextInt(i + 1)
+                val temp = recycle[i]; recycle[i] = recycle[j]; recycle[j] = temp
+            }
+            closedDeck = recycle
+            discardPile = listOf(visibleTop)
+        }
         val card = when (source) {
-            DrawSource.CLOSED -> state.closedDeck.lastOrNull()
+            DrawSource.CLOSED -> closedDeck.lastOrNull()
                 ?: return reject(state, "The closed deck is empty.")
-            DrawSource.DISCARD -> state.discardPile.lastOrNull()
+            DrawSource.DISCARD -> discardPile.lastOrNull()
                 ?: return reject(state, "The discard pile is empty.")
         }
-        val newClosed = if (source == DrawSource.CLOSED) state.closedDeck.dropLast(1) else state.closedDeck
-        val newDiscard = if (source == DrawSource.DISCARD) state.discardPile.dropLast(1) else state.discardPile
+        val newClosed = if (source == DrawSource.CLOSED) closedDeck.dropLast(1) else closedDeck
+        val newDiscard = if (source == DrawSource.DISCARD) discardPile.dropLast(1) else discardPile
         val players = state.players.toMutableList()
         players[state.currentPlayerIndex] = player.copy(hand = player.hand + card)
         return RummyActionResult.Accepted(state.copy(
