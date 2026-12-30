@@ -18,7 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.royalcards.audio.AudioCue\nimport com.royalcards.audio.GameAudioEngine\nimport com.royalcards.domain.ai.RummyBot
+import com.royalcards.audio.AudioCue
+import com.royalcards.audio.GameAudioEngine
+import com.royalcards.domain.ai.RummyBot
 import com.royalcards.domain.rummy.*
 import kotlinx.coroutines.delay
 
@@ -136,7 +138,8 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit) {
                 onClick = {
                     val id = selectedId
                     if (id != null) {
-                        audio.play(AudioCue.CARD_SLIDE)\n                        val result = RummyEngine.apply(game, RummyAction.Discard(id))
+                        audio.play(AudioCue.CARD_SLIDE)
+                        val result = RummyEngine.apply(game, RummyAction.Discard(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; selectedId = null; feedback = result.state.message }
                         else feedback = result.reason
                     } else feedback = "Select a card to discard"
@@ -149,7 +152,8 @@ fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit) {
                 onClick = {
                     val id = selectedId
                     if (id != null) {
-                        audio.play(AudioCue.SUCCESS)\n                        val result = RummyEngine.apply(game, RummyAction.Declare(id))
+                        audio.play(AudioCue.SUCCESS)
+                        val result = RummyEngine.apply(game, RummyAction.Declare(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; feedback = result.state.message }
                         else feedback = result.reason
                     } else feedback = "Select the card to discard for declaration"
