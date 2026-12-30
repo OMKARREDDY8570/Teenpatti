@@ -33,7 +33,7 @@ class MainActivity:ComponentActivity(){
  override fun onDestroy(){if(::audio.isInitialized)audio.release();super.onDestroy()}
 }
 @Composable fun App(audio:GameAudioEngine){
- var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
+ var screen by remember{mutableStateOf("home")};var game by remember{mutableStateOf(TeenPattiGame.newGame())}\n LaunchedEffect(screen){audio.startMusic(if(screen=="table")MusicTheme.TEEN_PATTI else if(screen=="rummy")MusicTheme.RUMMY else MusicTheme.MENU)}
  MaterialTheme(colorScheme=darkColorScheme(primary=gold,background=ink,surface=Color(0xFF142019),onBackground=cream,onSurface=cream)){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
    if(screen=="home")Home({game=TeenPattiGame.newGame();audio.play(AudioCue.BUTTON);screen="table"},{audio.play(AudioCue.BUTTON);screen="rummy"})
@@ -45,7 +45,7 @@ class MainActivity:ComponentActivity(){
 @Composable fun Home(play:()->Unit,rummy:()->Unit){
  Column(Modifier.fillMaxSize().padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
   Text("♛",fontSize=48.sp,color=gold);Text("ROYAL",fontSize=39.sp,fontWeight=FontWeight.Black,color=cream,letterSpacing=7.sp);Text("C A R D S",color=gold,letterSpacing=5.sp)
-  Spacer(Modifier.height(40.dp));Tile("♠  TEEN PATTI","Classic table · Play against offline AI",play);Spacer(Modifier.height(14.dp));Tile("♦  INDIAN RUMMY","13-card Rummy · Coming soon",rummy)
+  Spacer(Modifier.height(40.dp));Tile("♠  TEEN PATTI","Classic table · Play against offline AI",play);Spacer(Modifier.height(14.dp));Tile("♦  INDIAN RUMMY","13-card offline Rummy · Play against AI",rummy)
   Spacer(Modifier.height(32.dp));Text("OFFLINE PLAY  •  VIRTUAL POINTS ONLY",fontSize=9.sp,color=Color.LightGray,letterSpacing=1.sp)
  }
 }
