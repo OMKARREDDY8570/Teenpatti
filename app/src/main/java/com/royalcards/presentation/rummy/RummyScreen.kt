@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.royalcards.domain.ai.RummyBot
+import com.royalcards.audio.AudioCue\nimport com.royalcards.audio.GameAudioEngine\nimport com.royalcards.domain.ai.RummyBot
 import com.royalcards.domain.rummy.*
 import kotlinx.coroutines.delay
 
@@ -28,7 +28,7 @@ private val ivory = Color(0xFFFFF8E8)
 private val red = Color(0xFFB52B35)
 
 @Composable
-fun RummyScreen(onBack: () -> Unit) {
+fun RummyScreen(audio: GameAudioEngine, onBack: () -> Unit) {
     var game by remember { mutableStateOf(RummyDeck.deal(2)) }
     var selectedId by remember { mutableStateOf<Int?>(null) }
     var feedback by remember { mutableStateOf("Draw from the closed deck or discard pile") }
@@ -117,7 +117,7 @@ fun RummyScreen(onBack: () -> Unit) {
                 }
                 if (game.finished) {
                     Text(if (game.winnerId == "human") "ROYAL VICTORY!" else "BOT WINS THIS ROUND", color = gold, fontWeight = FontWeight.Black, fontSize = 22.sp)
-                    Button(onClick = { game = RummyDeck.deal(2); selectedId = null; feedback = "New round" }, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)) { Text("NEW ROUND") }
+                    Button(onClick = { audio.play(AudioCue.BUTTON); game = RummyDeck.deal(2); selectedId = null; feedback = "New round" }, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)) { Text("NEW ROUND") }
                 } else {
                     Text(if (game.currentPlayerIndex == 0) "YOUR TURN" else "BOT THINKING", color = gold, fontWeight = FontWeight.Bold)
                     Text(feedback, color = ivory, fontSize = 11.sp, textAlign = TextAlign.Center)
@@ -128,7 +128,7 @@ fun RummyScreen(onBack: () -> Unit) {
         Text("YOUR HAND · ${human.hand.size} CARDS", color = gold, fontSize = 10.sp, letterSpacing = 1.sp)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             human.hand.sortedWith(compareBy<RummyCard> { it.suit.ordinal }.thenBy { it.rank }).forEach { card ->
-                RummyCardView(card, selectedId == card.id, Modifier.clickable { selectedId = card.id })
+                RummyCardView(card, selectedId == card.id, Modifier.clickable { audio.play(AudioCue.CARD_FLIP); selectedId = card.id })
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,7 +136,7 @@ fun RummyScreen(onBack: () -> Unit) {
                 onClick = {
                     val id = selectedId
                     if (id != null) {
-                        val result = RummyEngine.apply(game, RummyAction.Discard(id))
+                        audio.play(AudioCue.CARD_SLIDE)\n                        val result = RummyEngine.apply(game, RummyAction.Discard(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; selectedId = null; feedback = result.state.message }
                         else feedback = result.reason
                     } else feedback = "Select a card to discard"
@@ -149,7 +149,7 @@ fun RummyScreen(onBack: () -> Unit) {
                 onClick = {
                     val id = selectedId
                     if (id != null) {
-                        val result = RummyEngine.apply(game, RummyAction.Declare(id))
+                        audio.play(AudioCue.SUCCESS)\n                        val result = RummyEngine.apply(game, RummyAction.Declare(id))
                         if (result is RummyActionResult.Accepted) { game = result.state; feedback = result.state.message }
                         else feedback = result.reason
                     } else feedback = "Select the card to discard for declaration"
