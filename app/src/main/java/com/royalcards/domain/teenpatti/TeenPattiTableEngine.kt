@@ -53,7 +53,7 @@ object TeenPattiTableEngine {
         val deck = Deck.shuffled()
         val players = names.mapIndexed { index, name ->
             TablePlayer(if (index == 0) "human" else "bot_$index", name,
-                deck.subList(index * 3, index * 3 + 3), startingChips, isHuman = index == 0)
+                deck.subList(index * 3, index * 3 + 3), startingChips - boot, isHuman = index == 0)
         }
         return TeenPattiTableState(players, 0, boot, boot * names.size, boot)
     }
