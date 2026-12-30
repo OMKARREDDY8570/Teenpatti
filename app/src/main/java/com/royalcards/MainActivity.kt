@@ -41,14 +41,33 @@ class MainActivity:ComponentActivity(){
  val profile by vm.profile.collectAsState()
  val settings by vm.settings.collectAsState()
  var screen by remember{mutableStateOf("home")}
- LaunchedEffect(settings){audio.setMusicVolume(settings.musicVolume);audio.setSfxVolume(settings.sfxVolume)};var game by remember{mutableStateOf(TeenPattiGame.newGame())}
+ LaunchedEffect(settings){audio.setMusicVolume(settings.musicVolume);audio.setSfxVolume(settings.sfxVolume)}
  LaunchedEffect(screen){audio.startMusic(if(screen=="table")MusicTheme.TEEN_PATTI else if(screen=="rummy")MusicTheme.RUMMY else MusicTheme.MENU)}
  MaterialTheme(colorScheme=darkColorScheme(primary=gold,background=ink,surface=Color(0xFF142019),onBackground=cream,onSurface=cream)){
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14251B),ink)))){
-   if(screen=="home")Home({game=TeenPattiGame.newGame();audio.play(AudioCue.BUTTON);screen="table"},{audio.play(AudioCue.BUTTON);screen="rummy"})
-   else if(screen=="table")TeenPattiScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"},onMatchComplete={won,pot->vm.recordMatch("TEEN_PATTI",won,if(won)100L else -10L,if(won)120L else 35L)})
-   else if(screen=="rummy")RummyScreen(audio=audio,onBack={audio.play(AudioCue.BUTTON);screen="home"},onMatchComplete={won->vm.recordMatch("INDIAN_RUMMY",won,if(won)100L else -10L,if(won)140L else 40L)})
-   else SettingsScreen(settings=settings,onUpdate={next->vm.updateSettings{next}},onBack={screen="home"})
+   when(screen){
+    "home" -> Home(
+      name=profile?.displayName ?: "PLAYER",
+      level=profile?.level ?: 1,
+      chips=profile?.virtualChips ?: 5000L,
+      wins=profile?.wins ?: 0,
+      losses=profile?.losses ?: 0,
+      play={audio.play(AudioCue.BUTTON);screen="table"},
+      rummy={audio.play(AudioCue.BUTTON);screen="rummy"},
+      settings={audio.play(AudioCue.BUTTON);screen="settings"}
+    )
+    "table" -> TeenPattiScreen(
+      audio=audio,
+      onBack={audio.play(AudioCue.BUTTON);screen="home"},
+      onMatchComplete={won,pot->vm.recordMatch("TEEN_PATTI",won,if(won)100L else -10L,if(won)120L else 35L)}
+    )
+    "rummy" -> RummyScreen(
+      audio=audio,
+      onBack={audio.play(AudioCue.BUTTON);screen="home"},
+      onMatchComplete={won->vm.recordMatch("INDIAN_RUMMY",won,if(won)100L else -10L,if(won)140L else 40L)}
+    )
+    else -> SettingsScreen(settings=settings,onUpdate={next->vm.updateSettings{next}},onBack={screen="home"})
+   }
   }
  }
 }
